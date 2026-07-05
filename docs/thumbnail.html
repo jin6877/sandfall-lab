@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { margin: 0; background: #000; }
+  .poster {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 500px at 88% 82%, rgba(255, 106, 26, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 8% 10%, rgba(125, 255, 46, 0.13), transparent 60%),
+      radial-gradient(1000px 700px at 50% 40%, #0d1424 0%, #070a12 70%);
+    font-family: -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #e6eeff;
+  }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  /* CRT 스캔라인 */
+  .scanlines {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px,
+      transparent 2px, transparent 4px
+    );
+  }
+  /* 픽셀 그리드 힌트 */
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(90,109,148,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,109,148,0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* 떠다니는 원소 픽셀들 */
+  .px { position: absolute; border-radius: 2px; }
+
+  .left {
+    position: absolute;
+    left: 64px; top: 0; bottom: 0;
+    width: 520px;
+    display: flex; flex-direction: column; justify-content: center;
+    z-index: 3;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 15px; letter-spacing: 3px; color: #7dff2e;
+    margin-bottom: 26px;
+  }
+  .badge .dot { width: 9px; height: 9px; background: #7dff2e; box-shadow: 0 0 10px #7dff2e; }
+  .badge .lab { color: #5a6d94; letter-spacing: 2px; }
+  h1 {
+    font-size: 96px; font-weight: 800; line-height: 1.04;
+    letter-spacing: -2px; color: #ffffff;
+    text-shadow: 0 6px 40px rgba(20, 60, 140, 0.55);
+    margin-bottom: 22px;
+  }
+  h1 .accent { color: #7dff2e; text-shadow: 0 0 34px rgba(125,255,46,0.55); }
+  .tagline {
+    font-size: 27px; font-weight: 600; color: #c8d6f0;
+    margin-bottom: 14px; letter-spacing: -0.5px;
+  }
+  .sub {
+    font-size: 18px; color: #7c8fb8; line-height: 1.5;
+    margin-bottom: 34px;
+  }
+  .sub b { color: #aebfe4; font-weight: 600; }
+  .pills { display: flex; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 16px; font-weight: 600;
+    background: rgba(13, 19, 34, 0.85);
+    border: 1px solid #24365a;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .pill .sw { width: 12px; height: 12px; border-radius: 3px; }
+
+  /* 브라우저 목업 */
+  .mock {
+    position: absolute;
+    right: -56px; top: 92px;
+    width: 700px;
+    border-radius: 14px;
+    background: #0c1120;
+    border: 1px solid #24365a;
+    box-shadow:
+      0 40px 90px rgba(0, 0, 0, 0.65),
+      0 0 70px rgba(125, 255, 46, 0.08),
+      0 0 110px rgba(255, 106, 26, 0.10);
+    transform: rotate(-1.6deg);
+    overflow: hidden;
+    z-index: 2;
+  }
+  .chrome {
+    display: flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 16px;
+    background: #101729; border-bottom: 1px solid #1c2a45;
+  }
+  .tl { width: 11px; height: 11px; border-radius: 50%; }
+  .url {
+    margin-left: 12px; flex: 1;
+    height: 22px; border-radius: 6px;
+    background: #0a0f1d; border: 1px solid #1c2a45;
+    display: flex; align-items: center; padding: 0 12px;
+    font-size: 12px; color: #5a6d94; letter-spacing: 0.5px;
+  }
+  /* 캔버스 영역만 크롭해 픽셀 씬이 주인공이 되게 */
+  .view { position: relative; height: 394px; overflow: hidden; background: #070a12; }
+  .view img {
+    position: absolute;
+    width: 1167px;
+    left: -97px; top: -190px;
+    image-rendering: pixelated;
+  }
+
+  .foot {
+    position: absolute; left: 64px; bottom: 30px;
+    font-size: 14px; letter-spacing: 2.5px; color: #43547a;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <div class="grid"></div>
+
+    <!-- 떠다니는 원소 픽셀 -->
+    <div class="px" style="left:600px; top:70px;  width:12px; height:12px; background:#e2c268; opacity:.9;"></div>
+    <div class="px" style="left:632px; top:120px; width:9px;  height:9px;  background:#e2c268; opacity:.55;"></div>
+    <div class="px" style="left:575px; top:170px; width:7px;  height:7px;  background:#d4af53; opacity:.4;"></div>
+    <div class="px" style="left:100px; top:520px; width:11px; height:11px; background:#3a7ce8; opacity:.8;"></div>
+    <div class="px" style="left:150px; top:560px; width:8px;  height:8px;  background:#3a7ce8; opacity:.5;"></div>
+    <div class="px" style="left:60px;  top:480px; width:7px;  height:7px;  background:#4489f0; opacity:.4;"></div>
+    <div class="px" style="left:1120px;top:80px;  width:12px; height:12px; background:#ff8c24; opacity:.85; box-shadow:0 0 12px rgba(255,140,36,.8);"></div>
+    <div class="px" style="left:1080px;top:140px; width:8px;  height:8px;  background:#ff6a1a; opacity:.6;"></div>
+    <div class="px" style="left:1150px;top:190px; width:7px;  height:7px;  background:#ffd23f; opacity:.5;"></div>
+    <div class="px" style="left:660px; top:560px; width:10px; height:10px; background:#7dff2e; opacity:.75; box-shadow:0 0 10px rgba(125,255,46,.7);"></div>
+    <div class="px" style="left:700px; top:520px; width:7px;  height:7px;  background:#7dff2e; opacity:.4;"></div>
+    <div class="px" style="left:540px; top:420px; width:9px;  height:9px;  background:#c9d96a; opacity:.5;"></div>
+
+    <div class="left">
+      <div class="badge mono">
+        <span class="dot"></span> SANDFALL_LAB <span class="lab">// PIXEL PHYSICS</span>
+      </div>
+      <h1>샌드폴 랩<span class="accent">_</span></h1>
+      <div class="tagline">손끝에서 흐르는 픽셀 물리 실험실</div>
+      <div class="sub">
+        모래 · 물 · 불 · 용암 <b>12가지 원소</b>가 진짜처럼 상호작용하는<br/>
+        셀룰러 오토마타 브라우저 놀이터
+      </div>
+      <div class="pills">
+        <span class="pill"><span class="sw" style="background:#ff8c24; box-shadow:0 0 8px rgba(255,140,36,.8);"></span>연쇄 폭발</span>
+        <span class="pill"><span class="sw" style="background:#ff6a1a; box-shadow:0 0 8px rgba(255,106,26,.8);"></span>용암+물=돌</span>
+        <span class="pill"><span class="sw" style="background:#3dae4d; box-shadow:0 0 8px rgba(61,174,77,.8);"></span>자라는 씨앗</span>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="chrome">
+        <span class="tl" style="background:#ff5f57;"></span>
+        <span class="tl" style="background:#febc2e;"></span>
+        <span class="tl" style="background:#28c840;"></span>
+        <span class="url mono">sandfall-lab.vercel.app</span>
+      </div>
+      <div class="view"><img src="screenshot-lava.png" alt="" /></div>
+    </div>
+
+    <div class="foot mono">60 FPS · CELLULAR AUTOMATA · NO ENGINE, JUST PIXELS</div>
+    <div class="scanlines"></div>
+  </div>
+</body>
+</html>
